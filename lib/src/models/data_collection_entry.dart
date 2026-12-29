@@ -48,7 +48,7 @@ class DataCollectionEntry {
 
   factory DataCollectionEntry.fromJson(Map<String, dynamic> json) {
     return DataCollectionEntry(
-      sdkName: json['sdkName'] as String,
+      sdkName: (json['sdkName'] ?? json['package']) as String,
       description: json['description'] as String? ?? '',
       dataCategories: (json['dataCategories'] as List?)
               ?.map((e) => DataCategory.fromJson(e as Map<String, dynamic>))

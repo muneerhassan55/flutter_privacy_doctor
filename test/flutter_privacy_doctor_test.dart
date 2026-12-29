@@ -143,6 +143,34 @@ void main() {
     test('returns databaseSize correctly', () {
       expect(service.databaseSize, 1);
     });
+
+    test('loads Firebase Analytics from the bundled SDK catalog', () {
+      final catalog = jsonDecode(
+        File('lib/src/services/known_sdk_data_collection.json')
+            .readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final packages = catalog['packages'] as List<dynamic>;
+      final bundledService = DataCollectionService(packages
+          .map((e) => DataCollectionEntry.fromJson(e as Map<String, dynamic>))
+          .toList());
+
+      expect(bundledService.databaseSize, packages.length);
+      final result = bundledService.crossReference([
+        const PluginInfo(
+            name: 'firebase_analytics', version: '10.7.4', hasIosCode: true),
+      ]).single;
+      expect(result.isInDatabase, isTrue);
+      expect(result.entry!.sdkName, 'firebase_analytics');
+      final categories = result.entry!.dataCategories;
+      expect(categories.map((c) => c.appStoreCategory),
+          unorderedEquals(['Identifiers', 'Usage Data']));
+      expect(categories.map((c) => c.appStoreDataType),
+          unorderedEquals(['Device ID', 'Product Interaction']));
+      expect(categories.map((c) => c.playStoreCategory),
+          unorderedEquals(['Device or other identifiers', 'App activity']));
+      expect(categories.map((c) => c.playStoreDataType),
+          unorderedEquals(['Device or other identifiers', 'App interactions']));
+    });
   });
 
   // ── MarkdownExportReporter ────────────────────────────────────────────────
